@@ -1,29 +1,102 @@
 const track = document.querySelector(".transform-track");
 const form = document.getElementById("contactForm");
 const note = document.getElementById("formNote");
+const submitButton = form
+  ? form.querySelector('button[type="submit"], input[type="submit"]')
+  : null;
+const submitLabel = submitButton ? submitButton.textContent : "";
+const REQUEST_TIMEOUT_MS = 15000;
+
+const serializeForm = (targetForm) => {
+  const data = new FormData(targetForm);
+  const params = new URLSearchParams();
+
+  for (const [key, value] of data.entries()) {
+    if (typeof value === "string") {
+      params.append(key, value);
+    }
+  }
+
+  return params.toString();
+};
+
 if (track) {
   track.innerHTML += track.innerHTML;
 }
+
 if (form) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    const action = form.getAttribute("action");
+    if (!action) {
+      if (note) {
+        note.textContent = "Missing form action URL.";
+      }
+      return;
+    }
+
     if (note) {
       note.textContent = "Sending your request...";
     }
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending...";
+    }
+    form.setAttribute("aria-busy", "true");
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
     try {
-      await fetch(form.action, {
+      const response = await fetch(action, {
         method: "POST",
-        body: new FormData(form),
-        mode: "no-cors",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+        },
+        body: serializeForm(form),
+        signal: controller.signal,
       });
+
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch (parseError) {
+        payload = null;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          payload && payload.message ? payload.message : "Request failed."
+        );
+      }
+
+      if (payload && payload.status === "error") {
+        throw new Error(payload.message || "Unable to send right now.");
+      }
+
       if (note) {
         note.textContent = "Thanks! We will contact you within 24 hours.";
       }
       form.reset();
     } catch (error) {
+      const errorMessage =
+        error && error.name === "AbortError"
+          ? "Request timed out. Please try again."
+          : error && error.message
+          ? error.message
+          : "Unable to send right now. Please try again later.";
+
       if (note) {
-        note.textContent = "Unable to send right now. Please try again later.";
+        note.textContent = errorMessage;
       }
+    } finally {
+      clearTimeout(timeoutId);
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = submitLabel;
+      }
+      form.removeAttribute("aria-busy");
     }
   });
 }
