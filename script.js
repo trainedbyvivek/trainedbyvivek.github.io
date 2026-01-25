@@ -6,6 +6,7 @@ const submitButton = form
   : null;
 const submitLabel = submitButton ? submitButton.textContent : "";
 const REQUEST_TIMEOUT_MS = 15000;
+const WHATSAPP_NUMBER = form ? form.dataset.whatsappNumber || "" : "";
 
 const serializeForm = (targetForm) => {
   const data = new FormData(targetForm);
@@ -18,6 +19,51 @@ const serializeForm = (targetForm) => {
   }
 
   return params.toString();
+};
+
+const cleanField = (value) =>
+  String(value || "")
+    .replace(/[\r\n]+/g, " ")
+    .trim();
+
+const getFieldValue = (formData, key) => {
+  const value = formData.get(key);
+  return typeof value === "string" ? cleanField(value) : "";
+};
+
+const buildWhatsAppMessage = (formData) => {
+  const name = getFieldValue(formData, "name");
+  const email = getFieldValue(formData, "email");
+  const phone = getFieldValue(formData, "phone");
+  const goals = getFieldValue(formData, "message");
+
+  const lines = [
+    "New coaching lead",
+    `Name: ${name || "-"}`,
+    `Email: ${email || "-"}`,
+    `Phone: ${phone || "-"}`,
+  ];
+
+  if (goals) {
+    lines.push(`Goals: ${goals}`);
+  }
+
+  return lines.join("\n");
+};
+
+const openWhatsAppChat = (formData) => {
+  if (!WHATSAPP_NUMBER) {
+    return;
+  }
+
+  const number = WHATSAPP_NUMBER.replace(/[^\d]/g, "");
+  if (!number) {
+    return;
+  }
+
+  const message = buildWhatsAppMessage(formData);
+  const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
 };
 
 if (track) {
@@ -44,6 +90,9 @@ if (form) {
       submitButton.textContent = "Sending...";
     }
     form.setAttribute("aria-busy", "true");
+
+    const formData = new FormData(form);
+    openWhatsAppChat(formData);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);

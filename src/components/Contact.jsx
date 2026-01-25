@@ -3,6 +3,8 @@ import { useState } from "react";
 const FALLBACK_SCRIPT_URL =
   "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
 const REQUEST_TIMEOUT_MS = 15000;
+const WHATSAPP_NUMBER =
+  import.meta.env.VITE_WHATSAPP_NUMBER || "YOUR_WHATSAPP_NUMBER";
 
 const serializeForm = (targetForm) => {
   const data = new FormData(targetForm);
@@ -15,6 +17,55 @@ const serializeForm = (targetForm) => {
   }
 
   return params.toString();
+};
+
+const cleanField = (value) =>
+  String(value || "")
+    .replace(/[\r\n]+/g, " ")
+    .trim();
+
+const getFieldValue = (formData, key) => {
+  const value = formData.get(key);
+  return typeof value === "string" ? cleanField(value) : "";
+};
+
+const buildWhatsAppMessage = (formData) => {
+  const name = getFieldValue(formData, "name");
+  const email = getFieldValue(formData, "email");
+  const phone = getFieldValue(formData, "phone");
+  const goals = getFieldValue(formData, "message");
+
+  const lines = [
+    "New coaching lead",
+    `Name: ${name || "-"}`,
+    `Email: ${email || "-"}`,
+    `Phone: ${phone || "-"}`,
+  ];
+
+  if (goals) {
+    lines.push(`Goals: ${goals}`);
+  }
+
+  return lines.join("\n");
+};
+
+const openWhatsAppChat = (formData) => {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  if (WHATSAPP_NUMBER.includes("YOUR_WHATSAPP_NUMBER")) {
+    return;
+  }
+
+  const number = WHATSAPP_NUMBER.replace(/[^\d]/g, "");
+  if (!number) {
+    return;
+  }
+
+  const message = buildWhatsAppMessage(formData);
+  const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
 };
 
 export default function Contact() {
@@ -33,6 +84,8 @@ export default function Contact() {
       return;
     }
 
+    const formData = new FormData(formEl);
+
     if (scriptUrl.includes("YOUR_SCRIPT_ID")) {
       setStatus("error");
       setMessage("Add your Apps Script URL in VITE_APPS_SCRIPT_URL.");
@@ -41,6 +94,8 @@ export default function Contact() {
 
     setStatus("loading");
     setMessage("Sending your request...");
+
+    openWhatsAppChat(formData);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(
