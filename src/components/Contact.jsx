@@ -2,6 +2,20 @@ import { useState } from "react";
 
 const FALLBACK_SCRIPT_URL =
   "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
+const REQUEST_TIMEOUT_MS = 15000;
+
+const serializeForm = (targetForm) => {
+  const data = new FormData(targetForm);
+  const params = new URLSearchParams();
+
+  for (const [key, value] of data.entries()) {
+    if (typeof value === "string") {
+      params.append(key, value);
+    }
+  }
+
+  return params.toString();
+};
 
 export default function Contact() {
   const [status, setStatus] = useState("idle");
@@ -12,6 +26,13 @@ export default function Contact() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+    const formEl = event.currentTarget;
+    if (!formEl) {
+      setStatus("error");
+      setMessage("Form not available. Please reload and try again.");
+      return;
+    }
+
     if (scriptUrl.includes("YOUR_SCRIPT_ID")) {
       setStatus("error");
       setMessage("Add your Apps Script URL in VITE_APPS_SCRIPT_URL.");
@@ -21,18 +42,53 @@ export default function Contact() {
     setStatus("loading");
     setMessage("Sending your request...");
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(
+      () => controller.abort(),
+      REQUEST_TIMEOUT_MS
+    );
+
     try {
-      await fetch(scriptUrl, {
+      const response = await fetch(scriptUrl, {
         method: "POST",
-        body: new FormData(event.currentTarget),
-        mode: "no-cors",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+        },
+        body: serializeForm(formEl),
+        signal: controller.signal,
       });
-      event.currentTarget.reset();
+
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch (parseError) {
+        payload = null;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          payload && payload.message ? payload.message : "Request failed."
+        );
+      }
+
+      if (payload && payload.status === "error") {
+        throw new Error(payload.message || "Unable to send right now.");
+      }
+
+      formEl.reset();
       setStatus("success");
       setMessage("Thanks! Vivek will reach out within 24 hours.");
     } catch (error) {
       setStatus("error");
-      setMessage("Unable to send right now. Please try again later.");
+      const errorMessage =
+        error && error.name === "AbortError"
+          ? "Request timed out. Please try again."
+          : error && error.message
+          ? error.message
+          : "Unable to send right now. Please try again later.";
+      setMessage(errorMessage);
+    } finally {
+      clearTimeout(timeoutId);
     }
   };
 
@@ -54,7 +110,11 @@ export default function Contact() {
             <li>Flexible plans for busy schedules</li>
           </ul>
         </div>
-        <form className="contact-form" onSubmit={handleSubmit}>
+        <form
+          className="contact-form"
+          onSubmit={handleSubmit}
+          aria-busy={status === "loading"}
+        >
           <label>
             Full name
             <input type="text" name="name" placeholder="John Doe" required />
