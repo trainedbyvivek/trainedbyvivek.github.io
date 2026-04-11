@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admin_users/$(request.auth.uid));
+    }
+
+    match /admin_users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /transformation_pictures/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /hero_section/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
