@@ -17,6 +17,9 @@
       "enabled": true,
       "port": 7980
     },
-    "singleProjectMode": true
+    "singleProjectMode": true,
+    "auth": {
+      "port": 7099
+    }
   }
 }

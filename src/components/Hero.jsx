@@ -1,89 +1,36 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchHeroSectionContent } from "../lib/heroSection.js";
-
-const FALLBACK_IMAGE_PATH = "assets/hero.jpg";
-const FALLBACK_WRITEUP =
-  "Vivek went from fat to toned and muscular. Now he helps 300–400+ clients build strength, lose fat, and keep it off with structured training and nutrition.";
-
-const isAbsoluteUrl = (value) =>
-  /^(https?:)?\/\//.test(value) || value.startsWith("data:");
-
-const resolveImageUrl = (imageUrl, baseUrl) => {
-  if (typeof imageUrl !== "string") {
-    return "";
-  }
-
-  const trimmed = imageUrl.trim();
-  if (!trimmed) {
-    return "";
-  }
-
-  if (isAbsoluteUrl(trimmed)) {
-    return trimmed;
-  }
-
-  if (trimmed.startsWith("/")) {
-    return `${baseUrl}${trimmed.slice(1)}`;
-  }
-
-  return `${baseUrl}${trimmed}`;
-};
-
-const preloadImage = (url) =>
-  new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => resolve(true);
-    image.onerror = () => resolve(false);
-    image.src = url;
-  });
+import { config } from "../lib/config.js";
+import { preloadImage, resolveImageUrl } from "../lib/utils.js";
 
 export default function Hero() {
   const baseUrl = import.meta.env.BASE_URL;
-  const fallbackImageUrl = `${baseUrl}${FALLBACK_IMAGE_PATH}`;
+  const fallbackImageUrl = `${baseUrl}${config.hero.fallbackImagePath}`;
   const [heroImageUrl, setHeroImageUrl] = useState(fallbackImageUrl);
-  const [heroWriteup, setHeroWriteup] = useState(FALLBACK_WRITEUP);
+  const [heroWriteup, setHeroWriteup] = useState(config.hero.fallbackWriteup);
 
   useEffect(() => {
     let isMounted = true;
-
-    const loadHeroContent = async () => {
+    const load = async () => {
       try {
         const heroContent = await fetchHeroSectionContent();
-        if (!heroContent || !isMounted) {
-          return;
-        }
-
-        if (heroContent.writeup) {
-          setHeroWriteup(heroContent.writeup);
-        }
-
+        if (!heroContent || !isMounted) return;
+        if (heroContent.writeup) setHeroWriteup(heroContent.writeup);
         if (heroContent.imageUrl) {
-          const resolvedImageUrl = resolveImageUrl(heroContent.imageUrl, baseUrl);
-          if (resolvedImageUrl) {
-            const hasLoaded = await preloadImage(resolvedImageUrl);
-            if (hasLoaded && isMounted) {
-              setHeroImageUrl(resolvedImageUrl);
-            }
+          const resolved = resolveImageUrl(heroContent.imageUrl, baseUrl);
+          if (resolved && await preloadImage(resolved) && isMounted) {
+            setHeroImageUrl(resolved);
           }
         }
-      } catch (error) {
-        console.error("Unable to load hero content from Firestore.", error);
+      } catch (err) {
+        console.error("Unable to load hero content from Firestore.", err);
       }
     };
-
-    loadHeroContent();
-
-    return () => {
-      isMounted = false;
-    };
+    load();
+    return () => { isMounted = false; };
   }, [baseUrl]);
 
-  const displayWriteup = useMemo(
-    () => heroWriteup || FALLBACK_WRITEUP,
-    [heroWriteup]
-  );
-
-  return (
+    return (
     <section className="hero" id="about">
       <div className="container hero-grid">
         <div className="hero-copy">
@@ -91,7 +38,7 @@ export default function Hero() {
           <h1>
             Your transformation starts with <span>trainedbyvivek</span>
           </h1>
-          <p className="subhead">{displayWriteup}</p>
+          <p className="subhead">{heroWriteup}</p>
           <div className="hero-actions">
             <a className="btn" href="#contact">
               Start Your Journey

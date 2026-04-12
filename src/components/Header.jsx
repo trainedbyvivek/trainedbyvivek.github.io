@@ -10,6 +10,7 @@ export default function Header() {
           <a href="#about">Home</a>
           <a href="#transformations">Transformations</a>
           <a href="#services">Services</a>
+          <a href="/blogs">Blogs</a>
           <a href="#contact">Contact</a>
         </nav>
         <a className="btn btn-small" href="#contact">

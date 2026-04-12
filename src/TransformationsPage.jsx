@@ -1,26 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { transformations as fallbackTransformations } from "./components/data.js";
 import { fetchAllTransformations } from "./lib/transformations.js";
-
-const isAbsoluteUrl = (value) =>
-  /^(https?:)?\/\//.test(value) || value.startsWith("data:");
-
-const resolveImageUrl = (imageUrl, baseUrl) => {
-  const trimmed = String(imageUrl || "").trim();
-  if (!trimmed) {
-    return "";
-  }
-
-  if (isAbsoluteUrl(trimmed)) {
-    return trimmed;
-  }
-
-  if (trimmed.startsWith("/")) {
-    return `${baseUrl}${trimmed.slice(1)}`;
-  }
-
-  return `${baseUrl}${trimmed}`;
-};
+import { resolveImageUrl } from "./lib/utils.js";
+import { useAsyncData } from "./hooks/useAsyncData.js";
 
 const FALLBACK_ITEMS = fallbackTransformations.map((item) => ({
   id: `fallback-${item.id}`,
@@ -31,54 +13,18 @@ const FALLBACK_ITEMS = fallbackTransformations.map((item) => ({
 
 export default function TransformationsPage() {
   const baseUrl = import.meta.env.BASE_URL;
-  const [items, setItems] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadTransformations = async () => {
-      try {
-        const firestoreItems = await fetchAllTransformations();
-        if (!isMounted) {
-          return;
-        }
-
-        if (firestoreItems.length > 0) {
-          setItems(firestoreItems);
-        } else {
-          setItems(FALLBACK_ITEMS);
-        }
-      } catch (error) {
-        console.error("Unable to load transformations page data.", error);
-        if (isMounted) {
-          setItems(FALLBACK_ITEMS);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    loadTransformations();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const displayItems = useMemo(
-    () => (items.length > 0 ? items : FALLBACK_ITEMS),
-    [items]
-  );
+  const { data, isLoading } = useAsyncData(fetchAllTransformations);
+  const displayItems = (data && data.length > 0) ? data : FALLBACK_ITEMS;
 
   return (
     <main className="transformations-page">
       <div className="container">
         <header className="transformations-page-head">
-          <a className="btn btn-ghost btn-small" href={`${baseUrl}`}>
-            Back to Home
+          <a href="/" className="blogs-back">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M11.25 4.5L6.75 9L11.25 13.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            Back
           </a>
           <h1>Transformation Stories</h1>
           <p className="section-subhead">

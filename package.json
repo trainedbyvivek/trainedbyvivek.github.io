@@ -5,6 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:emulators": "VITE_USE_EMULATORS=true vite",
+    "emulators": "firebase emulators:start",
+    "grant-admin": "node scripts/set-admin.js grant",
+    "revoke-admin": "node scripts/set-admin.js revoke",
+    "grant-admin:emulator": "FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:7099 FIRESTORE_EMULATOR_HOST=127.0.0.1:7979 GCLOUD_PROJECT=trainedbyvivekcom node scripts/set-admin.js grant",
+    "revoke-admin:emulator": "FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:7099 FIRESTORE_EMULATOR_HOST=127.0.0.1:7979 GCLOUD_PROJECT=trainedbyvivekcom node scripts/set-admin.js revoke",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -15,6 +21,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
+    "firebase-admin": "^13.8.0",
     "vite": "^5.4.8"
   }
 }

@@ -1,9 +1,9 @@
-import { collection, doc, getDoc, getDocs, limit, query } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, limit, orderBy, query } from "firebase/firestore";
+import { config } from "./config.js";
 import { db } from "./firebase.js";
 
-const COLLECTION_NAME =
-  import.meta.env.VITE_HERO_SECTION_COLLECTION_NAME || "hero_section";
-const CURRENT_DOC_ID = import.meta.env.VITE_HERO_SECTION_DOC_ID || "current";
+const COLLECTION_NAME = config.collections.heroSection;
+const CURRENT_DOC_ID = config.docs.heroSectionCurrent;
 const READ_LIMIT = 5;
 
 const normalizeHeroData = (data) => {
@@ -44,4 +44,19 @@ export async function fetchHeroSectionContent() {
   }
 
   return null;
+}
+
+export async function fetchAllHeroImages() {
+  const snapshot = await getDocs(
+    query(collection(db, COLLECTION_NAME), orderBy("created_at", "desc"), limit(20))
+  );
+  return snapshot.docs
+    .filter((d) => d.id !== CURRENT_DOC_ID)
+    .map((d) => {
+      const data = d.data();
+      const imageUrl = typeof data.image_url === "string" ? data.image_url.trim() : "";
+      const writeup = typeof data.writeup === "string" ? data.writeup.trim() : "";
+      return { id: d.id, imageUrl, writeup };
+    })
+    .filter((item) => item.imageUrl);
 }
