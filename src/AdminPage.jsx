@@ -20,7 +20,7 @@ function AdminLoginPanel({ authHook }) {
       <section className="admin-shell admin-auth">
         <h1>Admin Login</h1>
         <p className="admin-muted">
-          Route: <code>/vivek</code>. Use phone OTP to access admin controls.
+          Enter your registered phone number to receive a one-time verification code.
         </p>
         <label className="admin-label">
           Phone number
@@ -106,6 +106,24 @@ function TransformationsSection({ currentUser }) {
             placeholder="Optional transformation note"
           />
         </label>
+        <label className="admin-label">
+          Instagram profile URL
+          <input
+            type="url"
+            value={t.form.instagram_profile}
+            onChange={(e) => t.setForm((p) => ({ ...p, instagram_profile: e.target.value }))}
+            placeholder="https://instagram.com/username"
+          />
+        </label>
+        <label className="admin-label">
+          Instagram post URL
+          <input
+            type="url"
+            value={t.form.instagram_post}
+            onChange={(e) => t.setForm((p) => ({ ...p, instagram_post: e.target.value }))}
+            placeholder="https://instagram.com/p/..."
+          />
+        </label>
         {t.error && <p className="admin-error">{t.error}</p>}
         {t.message && <p className="admin-success">{t.message}</p>}
         <button className="btn" type="submit" disabled={t.isSaving || t.isUploading}>
@@ -122,6 +140,12 @@ function TransformationsSection({ currentUser }) {
             <div className="admin-card-body">
               <p className="admin-pill">{item.visible_on_top ? "Visible on top" : "Not visible on top"}</p>
               <p className="admin-writeup">{item.writeup || "No writeup for this item."}</p>
+              {item.instagram_profile && (
+                <a className="admin-link" href={item.instagram_profile} target="_blank" rel="noopener noreferrer">Instagram Profile</a>
+              )}
+              {item.instagram_post && (
+                <a className="admin-link" href={item.instagram_post} target="_blank" rel="noopener noreferrer">Instagram Post</a>
+              )}
               <button className="btn btn-small" type="button" onClick={() => t.toggleVisibility(item)}>
                 {item.visible_on_top ? "Remove from top" : "Show on top"}
               </button>

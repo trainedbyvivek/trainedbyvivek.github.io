@@ -14,6 +14,8 @@ const normalizeTransformationDoc = (docSnapshot) => {
     imageUrl: data.image_url.trim(),
     visibleOnTop: data.visible_on_top === true,
     writeup: typeof data.writeup === "string" ? data.writeup.trim() : "",
+    instagramProfile: typeof data.instagram_profile === "string" ? data.instagram_profile.trim() : "",
+    instagramPost: typeof data.instagram_post === "string" ? data.instagram_post.trim() : "",
     updatedAt: data.updated_at || null,
   };
 };

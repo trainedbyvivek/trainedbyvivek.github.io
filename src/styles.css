@@ -690,6 +690,29 @@ img {
   line-height: 1.8;
 }
 
+.transformation-story-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.ig-icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.ig-icon-link:hover {
+  color: #e1306c;
+}
+
 @media (min-width: 1280px) {
   .container {
     width: min(1240px, 88%);

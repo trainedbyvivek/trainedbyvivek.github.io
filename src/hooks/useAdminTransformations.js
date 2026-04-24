@@ -25,7 +25,7 @@ const sortItems = (items) =>
 
 export function useAdminTransformations(currentUser) {
   const fileInputRef = useRef(null);
-  const [form, setForm] = useState({ image_url: "", visible_on_top: true, writeup: "" });
+  const [form, setForm] = useState({ image_url: "", visible_on_top: true, writeup: "", instagram_profile: "", instagram_post: "" });
   const [imageFile, setImageFile] = useState(null);
   const [items, setItems] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -76,10 +76,12 @@ export function useAdminTransformations(currentUser) {
         image_url: imageUrl,
         visible_on_top: Boolean(form.visible_on_top),
         writeup: String(form.writeup || "").trim(),
+        instagram_profile: String(form.instagram_profile || "").trim(),
+        instagram_post: String(form.instagram_post || "").trim(),
         created_at: serverTimestamp(),
         updated_at: serverTimestamp(),
       });
-      setForm({ image_url: "", visible_on_top: true, writeup: "" });
+      setForm({ image_url: "", visible_on_top: true, writeup: "", instagram_profile: "", instagram_post: "" });
       setImageFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       setMessage("Transformation saved.");

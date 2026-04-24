@@ -138,8 +138,7 @@ export default function Transformations() {
           300+ lives <span>transformed</span>
         </h2>
         <p className="section-subhead">
-          Showing marquee transformations from Firestore where
-          <code> visible_on_top </code>is true.
+          Every body is different — every result is real.
           {!hasLoadedFirestore ? " Loading..." : ""}
         </p>
         <p className="transform-page-link">

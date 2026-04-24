@@ -4,6 +4,16 @@ import { fetchAllTransformations } from "./lib/transformations.js";
 import { resolveImageUrl } from "./lib/utils.js";
 import { useAsyncData } from "./hooks/useAsyncData.js";
 
+function InstagramIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2"/>
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+    </svg>
+  );
+}
+
 const FALLBACK_ITEMS = fallbackTransformations.map((item) => ({
   id: `fallback-${item.id}`,
   imageUrl: `assets/${item.image}`,
@@ -43,11 +53,41 @@ export default function TransformationsPage() {
                 />
               </div>
               <div className="transformation-story-copy">
-                <h2>User&apos;s experience in there own words</h2>
+                <h2>In their own words</h2>
                 <p>
                   {item.writeup ||
                     "Transformation details will be updated soon. Check back for this user's complete experience."}
                 </p>
+{(item.instagramProfile || item.instagramPost) && (
+                  <div className="transformation-story-links">
+                    {item.instagramProfile && (
+                      <a
+                        href={item.instagramProfile}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ig-icon-link"
+                        aria-label="View Instagram profile"
+                        title="Instagram Profile"
+                      >
+                        <InstagramIcon />
+                        <span>Profile</span>
+                      </a>
+                    )}
+                    {item.instagramPost && (
+                      <a
+                        href={item.instagramPost}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ig-icon-link"
+                        aria-label="View Instagram post"
+                        title="Instagram Post"
+                      >
+                        <InstagramIcon />
+                        <span>Post</span>
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </article>
           ))}
