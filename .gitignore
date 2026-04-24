@@ -6,4 +6,7 @@ docs/
 fb.js
 set-admin.js
 cmds.md
+steps.md
 firestore-debug.log
+firebase-debug.log
+*-debug.log
