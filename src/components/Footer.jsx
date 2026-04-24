@@ -27,18 +27,18 @@ export default function Footer() {
           <p className="footer-title">Socials</p>
           <div className="footer-list">
             <a
-              href="https://instagram.com/"
+              href="https://www.instagram.com/trainedbyvivek/"
               target="_blank"
               rel="noreferrer"
             >
               Instagram
             </a>
-            <a href="https://youtube.com/" target="_blank" rel="noreferrer">
+            {/* <a href="https://youtube.com/" target="_blank" rel="noreferrer">
               YouTube
             </a>
             <a href="https://facebook.com/" target="_blank" rel="noreferrer">
               Facebook
-            </a>
+            </a> */}
           </div>
         </div>
         <div className="footer-block">
